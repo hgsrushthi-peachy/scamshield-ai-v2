@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auth — ScamShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="navbarHost"></div>
+
+  <main class="page-container">
+    <div id="heroHost"></div>
+
+    <section class="card auth-card-center" aria-labelledby="authHeading">
+      <h2 id="authHeading" style="margin:0 0 6px;font-size:1.5rem;font-weight:800;text-align:center;"></h2>
+      <p id="authSubtitle" class="page-subtitle" style="text-align:center;margin-bottom:18px;"></p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tabLogin" class="auth-tab-btn active" role="tab" aria-selected="true"></button>
+        <button type="button" id="tabSignup" class="auth-tab-btn" role="tab" aria-selected="false"></button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" novalidate>
+        <div class="pill-field">
+          <span class="pill-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="2" y="4" width="20" height="16" rx="3" />
+              <path d="m22 7-10 6L2 7" />
+            </svg>
+          </span>
+          <div class="pill-field-body">
+            <label id="lblLoginEmail" for="loginEmail" class="pill-field-label"></label>
+            <input id="loginEmail" type="email" class="pill-field-input" required />
+          </div>
+        </div>
+
+        <div class="pill-field">
+          <span class="pill-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+          <div class="pill-field-body">
+            <label id="lblLoginPass" for="loginPassword" class="pill-field-label"></label>
+            <input id="loginPassword" type="password" class="pill-field-input" required />
+          </div>
+          <button type="button" id="toggleLoginEye" class="eye-toggle-btn" aria-label="Show password">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%;padding:13px;font-size:1rem;"></button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" novalidate hidden>
+        <div class="pill-field">
+          <span class="pill-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6" />
+            </svg>
+          </span>
+          <div class="pill-field-body">
+            <label id="lblSignupName" for="signupName" class="pill-field-label"></label>
+            <input id="signupName" type="text" class="pill-field-input" required />
+          </div>
+        </div>
+
+        <div class="pill-field">
+          <span class="pill-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+            </svg>
+          </span>
+          <div class="pill-field-body">
+            <label id="lblSignupPhone" for="signupPhone" class="pill-field-label"></label>
+            <input id="signupPhone" type="tel" class="pill-field-input" />
+          </div>
+        </div>
+
+        <div class="pill-field">
+          <span class="pill-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="2" y="4" width="20" height="16" rx="3" />
+              <path d="m22 7-10 6L2 7" />
+            </svg>
+          </span>
+          <div class="pill-field-body">
+            <label id="lblSignupEmail" for="signupEmail" class="pill-field-label"></label>
+            <input id="signupEmail" type="email" class="pill-field-input" required />
+          </div>
+        </div>
+
+        <div class="pill-field">
+          <span class="pill-field-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </span>
+          <div class="pill-field-body">
+            <label id="lblSignupPass" for="signupPassword" class="pill-field-label"></label>
+            <input id="signupPassword" type="password" class="pill-field-input" required />
+          </div>
+          <button type="button" id="toggleSignupEye" class="eye-toggle-btn" aria-label="Show password">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="btnSignupSubmit" type="submit" class="btn btn-primary" style="width:100%;padding:13px;font-size:1rem;"></button>
+      </form>
+
+      <div id="authAlert" class="alert" role="alert" hidden></div>
+      <div id="verifyWrap" style="margin-top:10px;text-align:center;" hidden>
+        <button type="button" id="verifyEmailBtn" class="btn btn-outline btn-sm"></button>
+      </div>
+
+      <div id="authDivider" class="divider"></div>
+
+      <button type="button" id="googleBtn" class="btn btn-google">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/>
+        </svg>
+        <span id="googleBtnText"></span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Google Account Picker Modal (supports explicit sign-in or cancellation) -->
+  <div id="googleModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="googleModalTitle">
+    <div class="card modal-panel">
+      <h3 id="googleModalTitle" style="margin:0 0 6px;font-size:1.15rem;font-weight:800;"></h3>
+      <p id="googleModalSub" style="margin:0 0 16px;font-size:0.9rem;color:var(--text-muted);"></p>
+      <div style="display:grid;gap:10px;">
+        <button type="button" id="googleConfirmBtn" class="btn btn-primary" style="width:100%;"></button>
+        <button type="button" id="googleCancelBtn" class="btn btn-outline" style="width:100%;"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footerHost"></div>
+
+  <script src="i18n.js"></script>
+  <script src="channels.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (async () => {
+      const core = window.ScamShieldCore;
+      const shouldRender = await core.initAuthPage();
+      if (!shouldRender) return;
+
+      const tabLogin = document.getElementById("tabLogin");
+      const tabSignup = document.getElementById("tabSignup");
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+      const authAlert = document.getElementById("authAlert");
+      const verifyWrap = document.getElementById("verifyWrap");
+      const verifyEmailBtn = document.getElementById("verifyEmailBtn");
+      const googleModal = document.getElementById("googleModal");
+      let pendingVerifyEmail = "";
+
+      function getPostAuthRedirect() {
+        const nextParam = new URLSearchParams(window.location.search).get("next");
+        if (nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") && !nextParam.startsWith("/auth")) {
+          return nextParam;
+        }
+        return "/dashboard";
+      }
+
+      const bindEye = (btnId, inputId) => {
+        const btn = document.getElementById(btnId);
+        const inp = document.getElementById(inputId);
+        btn.addEventListener("click", () => {
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+      };
+      bindEye("toggleLoginEye", "loginPassword");
+      bindEye("toggleSignupEye", "signupPassword");
+
+      function applyTexts() {
+        const t = core.getStrings();
+        core.renderCyberHero("heroHost");
+        document.title = `${t.nav.auth} — ${t.brand}`;
+
+        const headingEl = document.getElementById("authHeading");
+        headingEl.innerHTML = "";
+        const prefix = t.auth.title.replace(t.brand, "").trim();
+        if (prefix) {
+          headingEl.appendChild(document.createTextNode(`${prefix} `));
+        }
+        const brandSpan = document.createElement("span");
+        brandSpan.textContent = t.brandPrefix || "ScamShield";
+        const aiSpan = document.createElement("span");
+        aiSpan.className = "brand-ai-accent";
+        aiSpan.textContent = ` ${t.brandSuffix || "AI"}`;
+        headingEl.appendChild(brandSpan);
+        headingEl.appendChild(aiSpan);
+
+        document.getElementById("authSubtitle").textContent = t.auth.subtitle;
+        tabLogin.textContent = t.auth.loginTab;
+        tabSignup.textContent = t.auth.signupTab;
+
+        document.getElementById("lblLoginEmail").textContent = t.auth.email;
+        document.getElementById("loginEmail").placeholder = t.auth.emailPh;
+        document.getElementById("lblLoginPass").textContent = t.auth.password;
+        document.getElementById("loginPassword").placeholder = t.auth.passwordPh;
+        document.getElementById("btnLoginSubmit").textContent = t.auth.loginBtn;
+
+        document.getElementById("lblSignupName").textContent = t.auth.fullName;
+        document.getElementById("signupName").placeholder = t.auth.fullNamePh;
+        document.getElementById("lblSignupPhone").textContent = t.auth.phone;
+        document.getElementById("signupPhone").placeholder = t.auth.phonePh;
+        document.getElementById("lblSignupEmail").textContent = t.auth.email;
+        document.getElementById("signupEmail").placeholder = t.auth.emailPh;
+        document.getElementById("lblSignupPass").textContent = t.auth.password;
+        document.getElementById("signupPassword").placeholder = t.auth.passwordMinPh;
+        document.getElementById("btnSignupSubmit").textContent = t.auth.signupBtn;
+
+        document.getElementById("authDivider").textContent = t.auth.or;
+        document.getElementById("googleBtnText").textContent = t.auth.googleBtn;
+        verifyEmailBtn.textContent = t.errors.verifyEmailBtn;
+
+        document.getElementById("googleModalTitle").textContent = t.auth.googleModalTitle;
+        document.getElementById("googleModalSub").textContent = t.auth.googleModalSub;
+        document.getElementById("googleConfirmBtn").textContent = t.auth.googleConfirmBtn;
+        document.getElementById("googleCancelBtn").textContent = t.auth.cancelBtn;
+      }
+
+      function showMode(mode) {
+        const isLogin = mode === "login";
+        tabLogin.classList.toggle("active", isLogin);
+        tabSignup.classList.toggle("active", !isLogin);
+        tabLogin.setAttribute("aria-selected", String(isLogin));
+        tabSignup.setAttribute("aria-selected", String(!isLogin));
+        loginForm.hidden = !isLogin;
+        signupForm.hidden = isLogin;
+        authAlert.hidden = true;
+        verifyWrap.hidden = true;
+      }
+
+      if (new URLSearchParams(window.location.search).get("mode") === "signup") {
+        showMode("signup");
+      }
+
+      applyTexts();
+      core.onLanguageChange(applyTexts);
+
+      tabLogin.addEventListener("click", () => showMode("login"));
+      tabSignup.addEventListener("click", () => showMode("signup"));
+
+      function showAlert(ok, msg, showVerify = false) {
+        authAlert.hidden = false;
+        authAlert.className = `alert ${ok ? "risk-safe" : "risk-scam"}`;
+        authAlert.textContent = msg;
+        verifyWrap.hidden = !showVerify;
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const emailVal = document.getElementById("loginEmail").value;
+        const passVal = document.getElementById("loginPassword").value;
+        const res = await core.login(emailVal, passVal);
+        if (!res.ok) {
+          pendingVerifyEmail = res.code === "UNVERIFIED_EMAIL" ? emailVal : "";
+          showAlert(false, res.error, res.code === "UNVERIFIED_EMAIL");
+          return;
+        }
+        showAlert(true, res.message);
+        setTimeout(() => window.location.replace(getPostAuthRedirect()), 500);
+      });
+
+      verifyEmailBtn.addEventListener("click", async () => {
+        if (!pendingVerifyEmail) return;
+        const res = await core.verifyEmail(pendingVerifyEmail);
+        if (res.ok) {
+          showAlert(true, res.message, false);
+        }
+      });
+
+      signupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await core.signup(
+          document.getElementById("signupName").value,
+          document.getElementById("signupEmail").value,
+          document.getElementById("signupPassword").value,
+          document.getElementById("signupPhone").value
+        );
+        if (!res.ok) {
+          showAlert(false, res.error);
+          return;
+        }
+        showAlert(true, res.message);
+        setTimeout(() => window.location.replace(getPostAuthRedirect()), 500);
+      });
+
+      document.getElementById("googleBtn").addEventListener("click", () => {
+        googleModal.hidden = false;
+      });
+
+      document.getElementById("googleConfirmBtn").addEventListener("click", async () => {
+        googleModal.hidden = true;
+        const res = await core.loginWithGoogle({ cancelled: false });
+        if (!res.ok) {
+          showAlert(false, res.error);
+          return;
+        }
+        showAlert(true, res.message);
+        setTimeout(() => window.location.replace(getPostAuthRedirect()), 500);
+      });
+
+      async function cancelGoogleFlow() {
+        googleModal.hidden = true;
+        const res = await core.loginWithGoogle({ cancelled: true });
+        showAlert(false, res.error);
+      }
+
+      document.getElementById("googleCancelBtn").addEventListener("click", cancelGoogleFlow);
+      googleModal.addEventListener("click", (e) => {
+        if (e.target === googleModal) cancelGoogleFlow();
+      });
+    })();
+  </script>
+</body>
+</html>

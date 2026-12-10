@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ScamShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-protected="true">
+  <div id="navbarHost"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <div>
+        <h1 id="dashTitle" class="page-title"></h1>
+        <p id="dashSubtitle" class="page-subtitle"></p>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:20px;">
+      <!-- 1) User Info Card -->
+      <section class="card" aria-labelledby="userInfoHeading">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;">
+          <div
+            id="userAvatar"
+            aria-hidden="true"
+            style="width:58px;height:58px;border-radius:50%;background:var(--brand-gradient);color:#031826;font-size:1.5rem;font-weight:800;display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 20px rgba(20,216,236,0.4);"
+          >
+            U
+          </div>
+          <div>
+            <h2 id="userInfoHeading" style="margin:0;font-size:1.18rem;font-weight:800;"></h2>
+            <div id="userHeadlineName" style="font-size:0.96rem;color:var(--cyan-primary);font-weight:700;margin-top:2px;"></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:14px;">
+          <div style="padding:12px 14px;border-radius:14px;background:var(--bg-input);border:1px solid var(--border-soft);">
+            <div id="lblUserName" class="field-label" style="margin-bottom:3px;"></div>
+            <div id="valUserName" style="font-weight:700;">—</div>
+          </div>
+
+          <div style="padding:12px 14px;border-radius:14px;background:var(--bg-input);border:1px solid var(--border-soft);">
+            <div id="lblUserEmail" class="field-label" style="margin-bottom:3px;"></div>
+            <div id="valUserEmail" style="font-weight:700;word-break:break-word;">—</div>
+          </div>
+
+          <div style="padding:12px 14px;border-radius:14px;background:var(--bg-input);border:1px solid var(--border-soft);">
+            <div id="lblUserPhone" class="field-label" style="margin-bottom:3px;"></div>
+            <div id="valUserPhone" style="font-weight:700;">—</div>
+          </div>
+
+          <div style="padding:12px 14px;border-radius:14px;background:var(--bg-input);border:1px solid var(--border-soft);">
+            <div id="lblUserMethod" class="field-label" style="margin-bottom:3px;"></div>
+            <div id="valUserMethod" style="font-weight:700;">—</div>
+          </div>
+
+          <div style="padding:12px 14px;border-radius:14px;background:var(--bg-input);border:1px solid var(--border-soft);grid-column:1 / -1;">
+            <div id="lblUserCreated" class="field-label" style="margin-bottom:3px;"></div>
+            <div id="valUserCreated" style="font-weight:700;">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2) "What is ScamShield AI?" Section -->
+      <section class="card" aria-labelledby="whatIsTitle">
+        <h2 id="whatIsTitle" style="margin:0 0 10px;font-size:1.22rem;font-weight:800;color:var(--cyan-primary);"></h2>
+        <p id="whatIsIntro" style="margin:0 0 10px;font-size:0.95rem;line-height:1.62;color:var(--text-main);"></p>
+        <p id="whatIsHow" style="margin:0 0 18px;font-size:0.94rem;line-height:1.62;color:var(--text-muted);"></p>
+
+        <div id="featureHighlightsGrid" class="grid-2" style="gap:12px;"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footerHost"></div>
+
+  <script src="i18n.js"></script>
+  <script src="channels.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (async () => {
+      const core = window.ScamShieldCore;
+      const sessionData = await core.requireProtectedPage("dashboard");
+      if (!sessionData) return;
+
+      const user = sessionData.user || {};
+
+      function formatCreatedDate(isoStr) {
+        if (!isoStr) return "—";
+        const lang = core.getLanguage();
+        const locale = lang === "hi" ? "hi-IN" : lang === "kn" ? "kn-IN" : "en-IN";
+        try {
+          return new Date(isoStr).toLocaleString(locale, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        } catch {
+          return isoStr;
+        }
+      }
+
+      function applyTexts() {
+        const t = core.getStrings();
+        document.title = `${t.nav.dashboard} — ${t.brand}`;
+        document.getElementById("dashTitle").textContent = t.dashboard.title;
+        document.getElementById("dashSubtitle").textContent = t.dashboard.subtitle;
+
+        const initial = (user.name || "U").trim().charAt(0).toUpperCase();
+        document.getElementById("userAvatar").textContent = initial || "U";
+        document.getElementById("userInfoHeading").textContent = t.dashboard.userInfoHeading;
+        document.getElementById("userHeadlineName").textContent = user.name || "—";
+
+        document.getElementById("lblUserName").textContent = t.dashboard.nameLabel;
+        document.getElementById("valUserName").textContent = user.name || "—";
+
+        document.getElementById("lblUserEmail").textContent = t.dashboard.emailLabel;
+        document.getElementById("valUserEmail").textContent = user.email || "—";
+
+        document.getElementById("lblUserPhone").textContent = t.dashboard.phoneLabel;
+        document.getElementById("valUserPhone").textContent =
+          user.phone && user.phone.trim() ? user.phone : t.dashboard.phoneEmpty;
+
+        document.getElementById("lblUserMethod").textContent = t.dashboard.methodLabel;
+        document.getElementById("valUserMethod").textContent =
+          user.provider === "google" ? t.dashboard.methodGoogle : t.dashboard.methodEmail;
+
+        document.getElementById("lblUserCreated").textContent = t.dashboard.createdLabel;
+        document.getElementById("valUserCreated").textContent = formatCreatedDate(user.createdAt);
+
+        document.getElementById("whatIsTitle").textContent = t.dashboard.whatIsTitle;
+        document.getElementById("whatIsIntro").textContent = t.dashboard.whatIsIntro;
+        document.getElementById("whatIsHow").textContent = t.dashboard.whatIsHow;
+
+        const grid = document.getElementById("featureHighlightsGrid");
+        grid.innerHTML = "";
+        (t.dashboard.features || []).forEach((feat) => {
+          const box = document.createElement("div");
+          box.style.padding = "14px 16px";
+          box.style.borderRadius = "14px";
+          box.style.background = "var(--bg-input)";
+          box.style.border = "1px solid var(--border-soft)";
+
+          const h3 = document.createElement("h3");
+          h3.style.margin = "0 0 6px";
+          h3.style.fontSize = "0.96rem";
+          h3.style.fontWeight = "800";
+          h3.style.color = "var(--cyan-primary)";
+          h3.textContent = feat.title;
+
+          const p = document.createElement("p");
+          p.style.margin = "0";
+          p.style.fontSize = "0.86rem";
+          p.style.lineHeight = "1.5";
+          p.style.color = "var(--text-muted)";
+          p.textContent = feat.desc;
+
+          box.appendChild(h3);
+          box.appendChild(p);
+          grid.appendChild(box);
+        });
+      }
+
+      applyTexts();
+      core.onLanguageChange(applyTexts);
+    })();
+  </script>
+</body>
+</html>

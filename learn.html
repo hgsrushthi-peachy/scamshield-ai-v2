@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn Hub — ScamShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-protected="true">
+  <div id="navbarHost"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <div>
+        <h1 id="learnTitle" class="page-title"></h1>
+        <p id="learnSubtitle" class="page-subtitle"></p>
+      </div>
+    </div>
+
+    <section class="grid-2" id="guidesGrid" aria-label="Scam awareness guides"></section>
+
+    <section class="card" style="margin-top:22px;" aria-labelledby="quizHeading">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h2 id="quizHeading" style="margin:0;font-size:1.2rem;font-weight:800;"></h2>
+          <p id="quizSubtitle" style="margin:4px 0 0;font-size:0.88rem;color:var(--text-muted);"></p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="quizScoreBadge" class="user-pill"></span>
+          <button type="button" id="resetQuizBtn" class="btn btn-outline btn-sm"></button>
+        </div>
+      </div>
+
+      <div id="quizContainer" style="display:grid;gap:16px;"></div>
+    </section>
+
+    <section class="card" style="margin-top:22px;">
+      <h2 id="familyTitle" style="margin:0 0 10px;font-size:1.15rem;font-weight:800;"></h2>
+      <ul id="familyList" class="reasons-list"></ul>
+    </section>
+  </main>
+
+  <div id="footerHost"></div>
+
+  <script src="i18n.js"></script>
+  <script src="channels.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (async () => {
+      const core = window.ScamShieldCore;
+
+      const sessionData = await core.requireProtectedPage("learn");
+      if (!sessionData) return;
+
+      const guidesGrid = document.getElementById("guidesGrid");
+      const quizHost = document.getElementById("quizContainer");
+      const scoreBadge = document.getElementById("quizScoreBadge");
+      let answers = {};
+
+      function renderGuides() {
+        const t = core.getStrings();
+        guidesGrid.innerHTML = "";
+        t.learn.guides.forEach((guide) => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const top = document.createElement("div");
+          top.style.display = "flex";
+          top.style.alignItems = "center";
+          top.style.justifyContent = "space-between";
+          top.style.gap = "8px";
+          top.style.marginBottom = "8px";
+
+          const h2 = document.createElement("h2");
+          h2.style.margin = "0";
+          h2.style.fontSize = "1.08rem";
+          h2.style.fontWeight = "800";
+          h2.textContent = guide.title;
+
+          const badge = document.createElement("span");
+          badge.className = "risk-badge risk-suspicious";
+          badge.textContent = guide.badge;
+
+          top.appendChild(h2);
+          top.appendChild(badge);
+          card.appendChild(top);
+
+          const p = document.createElement("p");
+          p.style.margin = "0 0 12px";
+          p.style.fontSize = "0.92rem";
+          p.style.lineHeight = "1.55";
+          p.style.color = "var(--text-muted)";
+          p.textContent = guide.summary;
+          card.appendChild(p);
+
+          const ul = document.createElement("ul");
+          ul.className = "reasons-list";
+          guide.tips.forEach((tip) => {
+            const li = document.createElement("li");
+            li.textContent = tip;
+            ul.appendChild(li);
+          });
+          card.appendChild(ul);
+
+          guidesGrid.appendChild(card);
+        });
+      }
+
+      function renderQuiz() {
+        const t = core.getStrings();
+        const quizList = t.learn.quiz;
+        quizHost.innerHTML = "";
+        let score = 0;
+        quizList.forEach((q, idx) => {
+          if (answers[idx] === q.correctIndex) score += 1;
+        });
+        scoreBadge.textContent = `${t.learn.scorePrefix} ${score} / ${quizList.length}`;
+
+        quizList.forEach((q, qIdx) => {
+          const box = document.createElement("div");
+          box.style.padding = "16px";
+          box.style.borderRadius = "14px";
+          box.style.border = "1px solid var(--border-color)";
+          box.style.background = "var(--bg-input)";
+
+          const qTitle = document.createElement("div");
+          qTitle.style.fontWeight = "700";
+          qTitle.style.marginBottom = "10px";
+          qTitle.textContent = `${qIdx + 1}. ${q.question}`;
+          box.appendChild(qTitle);
+
+          const optsWrap = document.createElement("div");
+          optsWrap.style.display = "grid";
+          optsWrap.style.gap = "8px";
+
+          const picked = answers[qIdx];
+          q.options.forEach((optText, oIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quiz-option";
+            btn.textContent = optText;
+            if (picked !== undefined) {
+              if (oIdx === q.correctIndex) {
+                btn.style.borderColor = "var(--risk-green)";
+                btn.style.background = "var(--risk-green-bg)";
+              } else if (oIdx === picked) {
+                btn.style.borderColor = "var(--risk-red)";
+                btn.style.background = "var(--risk-red-bg)";
+              }
+            }
+            btn.addEventListener("click", () => {
+              answers[qIdx] = oIdx;
+              renderQuiz();
+            });
+            optsWrap.appendChild(btn);
+          });
+          box.appendChild(optsWrap);
+
+          if (picked !== undefined) {
+            const exp = document.createElement("div");
+            exp.className = `alert ${picked === q.correctIndex ? "risk-safe" : "risk-scam"}`;
+            exp.textContent =
+              (picked === q.correctIndex ? t.learn.correctPrefix : t.learn.wrongPrefix) +
+              q.explanation;
+            box.appendChild(exp);
+          }
+
+          quizHost.appendChild(box);
+        });
+      }
+
+      function applyTexts() {
+        const t = core.getStrings();
+        document.title = `${t.nav.learn} — ${t.brand}`;
+        document.getElementById("learnTitle").textContent = t.learn.title;
+        document.getElementById("learnSubtitle").textContent = t.learn.subtitle;
+        document.getElementById("quizHeading").textContent = t.learn.quizTitle;
+        document.getElementById("quizSubtitle").textContent = t.learn.quizSubtitle;
+        document.getElementById("resetQuizBtn").textContent = t.learn.resetQuiz;
+        document.getElementById("familyTitle").textContent = t.learn.familyTitle;
+
+        const famList = document.getElementById("familyList");
+        famList.innerHTML = "";
+        t.learn.familyTips.forEach((tip) => {
+          const li = document.createElement("li");
+          li.textContent = tip;
+          famList.appendChild(li);
+        });
+
+        renderGuides();
+        renderQuiz();
+      }
+
+      applyTexts();
+      core.onLanguageChange(applyTexts);
+
+      document.getElementById("resetQuizBtn").addEventListener("click", () => {
+        answers = {};
+        renderQuiz();
+      });
+    })();
+  </script>
+</body>
+</html>

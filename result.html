@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Result — ScamShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-protected="true">
+  <div id="navbarHost"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <div>
+        <h1 id="resTitle" class="page-title"></h1>
+        <p id="resultMeta" class="page-subtitle"></p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a id="linkScanAnother" href="scanner.html" class="btn btn-primary"></a>
+      </div>
+    </div>
+
+    <div id="emptyStateCard" class="card" hidden>
+      <h2 id="emptyTitle" style="margin:0 0 8px;font-size:1.15rem;font-weight:800;"></h2>
+      <p id="emptyDesc" style="margin:0 0 14px;color:var(--text-muted);"></p>
+      <a id="linkGoDash" href="index.html" class="btn btn-primary"></a>
+    </div>
+
+    <div id="resultLayout" class="result-layout" hidden>
+      <section class="card circle-card" aria-labelledby="scoreTitle">
+        <h2 id="scoreTitle" style="margin:0 0 14px;font-size:1.05rem;font-weight:800;"></h2>
+
+        <div class="circle-wrap" role="img" aria-label="Risk score gauge">
+          <svg viewBox="0 0 190 190" width="190" height="190" style="transform:rotate(-90deg);">
+            <circle cx="95" cy="95" r="80" fill="none" stroke="var(--border-color)" stroke-width="14" />
+            <circle
+              id="scoreRing"
+              cx="95"
+              cy="95"
+              r="80"
+              fill="none"
+              stroke="#16a34a"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-dasharray="502.65"
+              stroke-dashoffset="502.65"
+              style="transition:stroke-dashoffset 0.7s ease;"
+            />
+          </svg>
+          <div class="circle-center">
+            <span id="scoreNum" class="circle-score">0</span>
+            <span id="outOf100" class="circle-max"></span>
+          </div>
+        </div>
+
+        <div id="categoryBadge" class="risk-badge risk-safe"></div>
+
+        <div style="margin-top:14px;display:grid;gap:8px;">
+          <button type="button" id="listenResultBtn" class="btn btn-primary btn-sm" style="width:100%;"></button>
+          <label style="display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:0.82rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="autoSpeakToggle" />
+            <span id="lblAutoSpeak"></span>
+          </label>
+          <p id="ttsStatus" style="margin:0;font-size:0.8rem;color:var(--text-muted);" hidden></p>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);text-align:left;">
+          <div id="lblModelUsed" style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);"></div>
+          <div id="modelUsed" style="margin-top:4px;font-size:0.95rem;font-weight:700;">gemini-2.5-flash</div>
+        </div>
+      </section>
+
+      <section style="display:grid;gap:16px;">
+        <div class="card">
+          <h2 id="lblSubmitted" style="margin:0 0 8px;font-size:1.08rem;font-weight:800;"></h2>
+          <p id="analyzedInput" style="margin:0;padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border-color);font-size:0.92rem;line-height:1.55;word-break:break-word;"></p>
+        </div>
+
+        <div class="card">
+          <h2 id="lblReasons" style="margin:0;font-size:1.08rem;font-weight:800;"></h2>
+          <ul id="reasonsList" class="reasons-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2 id="lblSuspicious" style="margin:0;font-size:1.08rem;font-weight:800;"></h2>
+          <ul id="suspiciousList" class="reasons-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2 id="lblLinkAnalysis" style="margin:0;font-size:1.08rem;font-weight:800;"></h2>
+          <ul id="linkAnalysisList" class="reasons-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2 id="lblHowWorks" style="margin:0 0 8px;font-size:1.08rem;font-weight:800;"></h2>
+          <p id="howFraudWorks" style="margin:0;font-size:0.94rem;line-height:1.6;color:var(--text-muted);"></p>
+        </div>
+
+        <div class="card">
+          <h2 id="lblRecs" style="margin:0;font-size:1.08rem;font-weight:800;"></h2>
+          <ol id="recommendationsList" class="actions-list"></ol>
+        </div>
+
+        <div class="card">
+          <h2 id="lblSources" style="margin:0;font-size:1.08rem;font-weight:800;"></h2>
+          <ul id="sourcesList" class="reasons-list"></ul>
+
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="copyReportBtn" class="btn btn-outline btn-sm"></button>
+          </div>
+          <p id="copyFeedback" style="margin:10px 0 0;font-size:0.86rem;font-weight:700;color:var(--risk-green);" hidden></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footerHost"></div>
+
+  <script src="i18n.js"></script>
+  <script src="channels.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (async () => {
+      const chData = window.ScamShieldChannels;
+      const core = window.ScamShieldCore;
+
+      const sessionData = await core.requireProtectedPage("result");
+      if (!sessionData) return;
+
+      const id = new URLSearchParams(window.location.search).get("id");
+      let item = await core.fetchScanById(id);
+      const listenBtn = document.getElementById("listenResultBtn");
+      const autoSpeakToggle = document.getElementById("autoSpeakToggle");
+      const ttsStatus = document.getElementById("ttsStatus");
+      let isSpeaking = false;
+      let autoSpokenOnce = false;
+
+      try {
+        autoSpeakToggle.checked = window.localStorage.getItem("scamshield_autospeak") === "true";
+      } catch {
+        autoSpeakToggle.checked = false;
+      }
+
+      autoSpeakToggle.addEventListener("change", () => {
+        try {
+          window.localStorage.setItem("scamshield_autospeak", String(autoSpeakToggle.checked));
+        } catch {
+          // ignore
+        }
+      });
+
+      function stopSpeech() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        isSpeaking = false;
+        listenBtn.textContent = core.getStrings().result.listenBtn;
+      }
+
+      function speakResult() {
+        if (!item) return;
+        const t = core.getStrings();
+        if (!("speechSynthesis" in window)) {
+          ttsStatus.hidden = false;
+          ttsStatus.textContent = t.result.ttsUnsupported;
+          return;
+        }
+        if (isSpeaking) {
+          stopSpeech();
+          return;
+        }
+        const lang = core.getLanguage();
+        const c = getContentForLang(item, lang);
+        const catLabel = t.categories[item.category] || item.category;
+        const topReasons = (c.reasons || []).slice(0, 2).join(". ");
+        const topRec = (c.recommendations || [])[0] || "";
+        const speechText = `${catLabel}. ${t.result.riskScoreTitle}: ${item.risk_score} ${t.result.outOf100}. ${topReasons}. ${topRec}`;
+
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(speechText);
+        utter.lang = lang === "hi" ? "hi-IN" : lang === "kn" ? "kn-IN" : "en-IN";
+        utter.rate = 0.95;
+        utter.onstart = () => {
+          isSpeaking = true;
+          listenBtn.textContent = core.getStrings().result.stopListenBtn;
+          ttsStatus.hidden = true;
+        };
+        utter.onend = () => {
+          isSpeaking = false;
+          listenBtn.textContent = core.getStrings().result.listenBtn;
+        };
+        utter.onerror = () => {
+          isSpeaking = false;
+          listenBtn.textContent = core.getStrings().result.listenBtn;
+        };
+        window.speechSynthesis.speak(utter);
+      }
+
+      listenBtn.addEventListener("click", speakResult);
+
+      function populateList(elId, arr, emptyMsg) {
+        const el = document.getElementById(elId);
+        el.innerHTML = "";
+        const items = Array.isArray(arr) && arr.length > 0 ? arr : [emptyMsg];
+        items.forEach((txt) => {
+          const li = document.createElement("li");
+          li.textContent = txt;
+          el.appendChild(li);
+        });
+      }
+
+      function getContentForLang(scan, lang) {
+        if (!scan) return null;
+        if (scan.translations && scan.translations[lang]) {
+          return scan.translations[lang];
+        }
+        return scan;
+      }
+
+      async function ensureTranslation(lang) {
+        if (!item) return;
+        if (item.translations && item.translations[lang]) {
+          return;
+        }
+        const sampleText = `${(item.reasons || []).join(" ")} ${item.how_the_fraud_works || ""}`;
+        const hasKannada = /[\u0C80-\u0CFF]/.test(sampleText);
+        const hasHindi = /[\u0900-\u097F]/.test(sampleText);
+        const inferredLang = item.language || (hasKannada ? "kn" : hasHindi ? "hi" : "en");
+        if (lang === inferredLang) {
+          return;
+        }
+        const metaEl = document.getElementById("resultMeta");
+        metaEl.textContent = core.getStrings().result.translating;
+        try {
+          const translated = await chData.translateResultWithGemini(item, lang);
+          item = {
+            ...item,
+            translations: { ...(item.translations || {}), [lang]: translated },
+          };
+          if (core.getLanguage() === lang) {
+            applyTexts(false);
+          }
+        } catch {
+          if (core.getLanguage() === lang) {
+            applyTexts(false);
+          }
+        }
+      }
+
+      function applyTexts(triggerTranslate = true) {
+        const t = core.getStrings();
+        const lang = core.getLanguage();
+        document.title = `${t.nav.result} — ${t.brand}`;
+        document.getElementById("resTitle").textContent = t.result.title;
+        document.getElementById("linkScanAnother").textContent = t.result.scanAnother;
+
+        if (!item) {
+          document.getElementById("emptyStateCard").hidden = false;
+          document.getElementById("resultLayout").hidden = true;
+          document.getElementById("emptyTitle").textContent = t.result.emptyTitle;
+          document.getElementById("emptyDesc").textContent = t.result.emptyDesc;
+          document.getElementById("linkGoDash").textContent = t.result.goDash;
+          document.getElementById("resultMeta").textContent = "";
+          return;
+        }
+
+        const localizedContent = getContentForLang(item, lang);
+
+        document.getElementById("emptyStateCard").hidden = true;
+        document.getElementById("resultLayout").hidden = false;
+        document.getElementById("resultMeta").textContent =
+          `${t.result.metaPrefix} ${core.getLocalizedChannel(item.channel)} • ${t.result.analyzedPrefix} ${core.formatDate(item)}`;
+        document.getElementById("scoreTitle").textContent = t.result.riskScoreTitle;
+        document.getElementById("scoreNum").textContent = String(item.risk_score);
+        document.getElementById("outOf100").textContent = t.result.outOf100;
+        document.getElementById("lblModelUsed").textContent = t.result.modelUsed;
+        document.getElementById("modelUsed").textContent = item.model || "gemini-2.5-flash";
+
+        document.getElementById("lblSubmitted").textContent = t.result.submittedContent;
+        document.getElementById("analyzedInput").textContent = item.input;
+        document.getElementById("lblReasons").textContent = t.result.reasons;
+        document.getElementById("lblSuspicious").textContent = t.result.suspiciousElements;
+        document.getElementById("lblLinkAnalysis").textContent = t.result.linkAnalysis;
+        document.getElementById("lblHowWorks").textContent = t.result.howFraudWorks;
+        document.getElementById("howFraudWorks").textContent =
+          localizedContent.how_the_fraud_works || t.result.noneNotes;
+        document.getElementById("lblRecs").textContent = t.result.recommendations;
+        document.getElementById("lblSources").textContent = t.result.sources;
+        document.getElementById("copyReportBtn").textContent = t.result.copyReport;
+        document.getElementById("lblAutoSpeak").textContent = t.result.autoSpeakLabel;
+        listenBtn.textContent = isSpeaking ? t.result.stopListenBtn : t.result.listenBtn;
+
+        const level = core.riskLevelFromResult(item);
+        const badge = document.getElementById("categoryBadge");
+        badge.className = `risk-badge risk-${level}`;
+        badge.textContent = t.categories[item.category] || item.category;
+
+        const ringColor =
+          level === "scam" ? "#dc2626" : level === "suspicious" ? "#ea580c" : "#16a34a";
+        const ring = document.getElementById("scoreRing");
+        ring.setAttribute("stroke", ringColor);
+        document.getElementById("scoreNum").style.color = ringColor;
+
+        const circumference = 2 * Math.PI * 80;
+        const offset = circumference - (item.risk_score / 100) * circumference;
+        requestAnimationFrame(() => {
+          ring.style.strokeDashoffset = String(offset);
+        });
+
+        populateList("reasonsList", localizedContent.reasons, t.result.noneReasons);
+        populateList("suspiciousList", localizedContent.suspicious_elements, t.result.noneElements);
+        populateList("linkAnalysisList", localizedContent.link_analysis, t.result.noneLinks);
+        populateList("recommendationsList", localizedContent.recommendations, t.result.noneRecs);
+        populateList("sourcesList", localizedContent.sources, t.result.noneSources);
+
+        if (triggerTranslate) {
+          ensureTranslation(lang);
+        }
+        if (!autoSpokenOnce && autoSpeakToggle.checked) {
+          autoSpokenOnce = true;
+          speakResult();
+        }
+      }
+
+      applyTexts();
+      core.onLanguageChange(() => {
+        stopSpeech();
+        applyTexts(true);
+      });
+
+      document.getElementById("copyReportBtn").addEventListener("click", async () => {
+        if (!item) return;
+        const t = core.getStrings();
+        const c = getContentForLang(item, core.getLanguage());
+        const report = [
+          `${t.brand} — ${t.result.title}`,
+          `${t.result.metaPrefix} ${core.getLocalizedChannel(item.channel)}`,
+          `${t.categories[item.category] || item.category} (${item.risk_score}/100)`,
+          `${t.result.submittedContent}: ${item.input}`,
+          `${t.result.reasons}: ${(c.reasons || []).join("; ")}`,
+          `${t.result.suspiciousElements}: ${(c.suspicious_elements || []).join("; ")}`,
+          `${t.result.linkAnalysis}: ${(c.link_analysis || []).join("; ")}`,
+          `${t.result.howFraudWorks}: ${c.how_the_fraud_works}`,
+          `${t.result.recommendations}: ${(c.recommendations || []).join("; ")}`,
+          `${t.result.sources}: ${(c.sources || []).join("; ")}`,
+        ].join("\n");
+
+        const feedbackEl = document.getElementById("copyFeedback");
+        try {
+          await navigator.clipboard.writeText(report);
+          feedbackEl.hidden = false;
+          feedbackEl.textContent = t.result.copiedOk;
+        } catch {
+          feedbackEl.hidden = false;
+          feedbackEl.textContent = t.result.copyFail;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

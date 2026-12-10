@@ -1,0 +1,9 @@
+{
+  "name": "scamshield-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ScamShield AI powered by Google Gemini 2.5 Flash",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

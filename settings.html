@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — ScamShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-protected="true">
+  <div id="navbarHost"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <div>
+        <h1 id="setTitle" class="page-title"></h1>
+        <p id="setSubtitle" class="page-subtitle"></p>
+      </div>
+      <a id="linkBackDash" href="/dashboard" class="btn btn-outline"></a>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <!-- Profile Card -->
+      <section class="card">
+        <h2 id="profileHeading" style="margin:0 0 14px;font-size:1.12rem;font-weight:800;"></h2>
+        <div style="display:grid;gap:12px;">
+          <div>
+            <div id="lblProfName" class="field-label"></div>
+            <div id="valProfName" style="font-weight:700;">—</div>
+          </div>
+          <div>
+            <div id="lblProfEmail" class="field-label"></div>
+            <div id="valProfEmail" style="font-weight:700;">—</div>
+          </div>
+          <div>
+            <div id="lblProfProvider" class="field-label"></div>
+            <div id="valProfProvider" style="font-weight:700;">—</div>
+          </div>
+          <div>
+            <div id="lblProfVerified" class="field-label"></div>
+            <span id="valProfVerified" class="risk-badge risk-safe"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preferences Card -->
+      <section class="card">
+        <h2 id="prefsHeading" style="margin:0 0 14px;font-size:1.12rem;font-weight:800;"></h2>
+        <div style="display:grid;gap:14px;">
+          <div>
+            <label id="lblPrefLang" for="prefLangSelect" class="field-label"></label>
+            <select id="prefLangSelect" class="select">
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="kn">ಕನ್ನಡ</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblPrefTheme" for="prefThemeSelect" class="field-label"></label>
+            <select id="prefThemeSelect" class="select">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.92rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="prefAutoSpeak" />
+            <span id="lblPrefAutoSpeak"></span>
+          </label>
+          <button type="button" id="savePrefsBtn" class="btn btn-primary"></button>
+          <div id="prefsStatus" class="alert risk-safe" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Danger Zone -->
+    <section class="card" style="margin-top:20px;">
+      <h2 id="dangerHeading" style="margin:0 0 14px;font-size:1.1rem;font-weight:800;"></h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button type="button" id="clearOwnHistoryBtn" class="btn btn-outline"></button>
+        <button type="button" id="deleteOwnAccountBtn" class="btn btn-outline" style="border-color:var(--risk-red-border);color:var(--risk-red);"></button>
+      </div>
+      <div id="dangerStatus" class="alert risk-safe" hidden></div>
+    </section>
+  </main>
+
+  <div id="footerHost"></div>
+
+  <script src="i18n.js"></script>
+  <script src="channels.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (async () => {
+      const core = window.ScamShieldCore;
+      const sessionData = await core.requireProtectedPage("settings");
+      if (!sessionData) return;
+
+      const user = sessionData.user;
+      const settings = (await core.fetchSettings()) || {};
+
+      const langSelect = document.getElementById("prefLangSelect");
+      const themeSelect = document.getElementById("prefThemeSelect");
+      const autoSpeakChk = document.getElementById("prefAutoSpeak");
+      const prefsStatus = document.getElementById("prefsStatus");
+      const dangerStatus = document.getElementById("dangerStatus");
+
+      langSelect.value = core.getLanguage();
+      themeSelect.value = document.documentElement.getAttribute("data-theme") || "dark";
+      autoSpeakChk.checked = Boolean(settings.auto_speak);
+
+      function applyTexts() {
+        const t = core.getStrings();
+        document.title = `${t.nav.settings} — ${t.brand}`;
+        document.getElementById("setTitle").textContent = t.settings.title;
+        document.getElementById("setSubtitle").textContent = t.settings.subtitle;
+        document.getElementById("linkBackDash").textContent = t.scanner.backDash;
+
+        document.getElementById("profileHeading").textContent = t.settings.profileHeading;
+        document.getElementById("lblProfName").textContent = t.settings.nameLabel;
+        document.getElementById("valProfName").textContent = user.name;
+        document.getElementById("lblProfEmail").textContent = t.settings.emailLabel;
+        document.getElementById("valProfEmail").textContent = user.email;
+        document.getElementById("lblProfProvider").textContent = t.settings.providerLabel;
+        document.getElementById("valProfProvider").textContent = user.provider.toUpperCase();
+        document.getElementById("lblProfVerified").textContent = t.settings.verifiedLabel;
+        document.getElementById("valProfVerified").textContent = t.settings.verifiedYes;
+
+        document.getElementById("prefsHeading").textContent = t.settings.prefsHeading;
+        document.getElementById("lblPrefLang").textContent = t.settings.langLabel;
+        document.getElementById("lblPrefTheme").textContent = t.settings.themeLabel;
+        document.getElementById("lblPrefAutoSpeak").textContent = t.settings.autoSpeakLabel;
+        document.getElementById("savePrefsBtn").textContent = t.settings.saveBtn;
+
+        document.getElementById("dangerHeading").textContent = t.settings.dangerHeading;
+        document.getElementById("clearOwnHistoryBtn").textContent = t.settings.clearHistoryBtn;
+        document.getElementById("deleteOwnAccountBtn").textContent = t.settings.deleteAccountBtn;
+      }
+
+      applyTexts();
+      core.onLanguageChange(() => {
+        langSelect.value = core.getLanguage();
+        applyTexts();
+      });
+
+      document.getElementById("savePrefsBtn").addEventListener("click", async () => {
+        const newLang = langSelect.value;
+        const newTheme = themeSelect.value;
+        const newAutoSpeak = autoSpeakChk.checked;
+
+        await core.updateSettings({
+          language: newLang,
+          theme: newTheme,
+          auto_speak: newAutoSpeak,
+        });
+
+        if (newTheme !== document.documentElement.getAttribute("data-theme")) {
+          core.toggleTheme();
+          core.renderNavbar("settings");
+        }
+        if (newLang !== core.getLanguage()) {
+          core.setLanguage(newLang);
+        }
+        prefsStatus.hidden = false;
+        prefsStatus.textContent = core.getStrings().settings.savedOk;
+      });
+
+      document.getElementById("clearOwnHistoryBtn").addEventListener("click", async () => {
+        await core.clearHistory();
+        dangerStatus.hidden = false;
+        dangerStatus.textContent = core.getStrings().settings.historyCleared;
+      });
+
+      document.getElementById("deleteOwnAccountBtn").addEventListener("click", async () => {
+        if (window.confirm(core.getStrings().settings.deleteConfirm)) {
+          await core.deleteAccount();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

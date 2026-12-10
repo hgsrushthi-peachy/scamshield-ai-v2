@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History — ScamShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-protected="true">
+  <div id="navbarHost"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <div>
+        <h1 id="histTitle" class="page-title"></h1>
+        <p id="histSubtitle" class="page-subtitle"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="linkNewScan" href="/scanner" class="btn btn-primary btn-sm"></a>
+        <button type="button" id="clearAllBtn" class="btn btn-outline btn-sm"></button>
+      </div>
+    </div>
+
+    <!-- Live User-Scoped History Stats (3 in a row on desktop, stacked on mobile) -->
+    <section class="stats-grid" aria-label="History statistics">
+      <div class="stat-card">
+        <div id="lblStatTotal" class="stat-label"></div>
+        <div id="statTotal" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div id="lblStatScams" class="stat-label"></div>
+        <div id="statScams" class="stat-value" style="color:var(--risk-red);">0</div>
+      </div>
+      <div class="stat-card">
+        <div id="lblStatSafe" class="stat-label"></div>
+        <div id="statSafe" class="stat-value" style="color:var(--risk-green);">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <div id="filterGroup" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="fAll" class="tab-btn active" data-filter="all"></button>
+          <button type="button" id="fSafe" class="tab-btn" data-filter="safe"></button>
+          <button type="button" id="fSuspicious" class="tab-btn" data-filter="suspicious"></button>
+          <button type="button" id="fScam" class="tab-btn" data-filter="scam"></button>
+        </div>
+
+        <input
+          id="historySearch"
+          type="search"
+          class="input"
+          style="max-width:300px;"
+        />
+      </div>
+
+      <div id="historyListHost" style="display:grid;gap:10px;"></div>
+    </section>
+  </main>
+
+  <div id="footerHost"></div>
+
+  <script src="i18n.js"></script>
+  <script src="channels.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (async () => {
+      const core = window.ScamShieldCore;
+      const sessionData = await core.requireProtectedPage("history");
+      if (!sessionData) return;
+
+      let activeFilter = "all";
+      let cachedItems = await core.fetchHistory();
+      const searchEl = document.getElementById("historySearch");
+      const listHost = document.getElementById("historyListHost");
+
+      function updateStats() {
+        const total = cachedItems.length;
+        const highRisk = cachedItems.filter((item) => {
+          const score = Number(item && item.risk_score);
+          return Number.isFinite(score) && score >= 71 && score <= 100;
+        }).length;
+        const safeCount = cachedItems.filter(
+          (item) => String((item && item.category) || "").trim().toLowerCase() === "safe"
+        ).length;
+
+        document.getElementById("statTotal").textContent = String(total);
+        document.getElementById("statScams").textContent = String(highRisk);
+        document.getElementById("statSafe").textContent = String(safeCount);
+      }
+
+      function renderList() {
+        updateStats();
+        const t = core.getStrings();
+        const q = searchEl.value.trim().toLowerCase();
+        const items = cachedItems.filter((item) => {
+          const level = core.riskLevelFromResult(item);
+          const matchesFilter = activeFilter === "all" || level === activeFilter;
+          const matchesQuery =
+            !q ||
+            item.input.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            item.channel.toLowerCase().includes(q);
+          return matchesFilter && matchesQuery;
+        });
+
+        listHost.innerHTML = "";
+        if (items.length === 0) {
+          const p = document.createElement("p");
+          p.style.margin = "8px 0";
+          p.style.color = "var(--text-muted)";
+          p.style.fontSize = "0.92rem";
+          p.textContent = t.history.emptyMsg;
+          listHost.appendChild(p);
+          return;
+        }
+
+        items.forEach((item) => {
+          const level = core.riskLevelFromResult(item);
+          const localizedCat = t.categories[item.category] || item.category;
+          const row = document.createElement("div");
+          row.className = "history-row";
+
+          const info = document.createElement("div");
+          info.style.flex = "1";
+          info.style.minWidth = "220px";
+
+          const topLine = document.createElement("div");
+          topLine.style.fontWeight = "800";
+          topLine.textContent = `${core.getLocalizedChannel(item.channel)} • ${localizedCat}`;
+
+          const snippet = document.createElement("div");
+          snippet.style.fontSize = "0.86rem";
+          snippet.style.color = "var(--text-muted)";
+          snippet.style.marginTop = "3px";
+          snippet.textContent = item.input.length > 95 ? `${item.input.slice(0, 95)}...` : item.input;
+
+          const dateLine = document.createElement("div");
+          dateLine.style.fontSize = "0.78rem";
+          dateLine.style.color = "var(--text-muted)";
+          dateLine.style.marginTop = "4px";
+          dateLine.textContent = core.formatDate(item);
+
+          info.appendChild(topLine);
+          info.appendChild(snippet);
+          info.appendChild(dateLine);
+
+          const actions = document.createElement("div");
+          actions.style.display = "flex";
+          actions.style.alignItems = "center";
+          actions.style.gap = "8px";
+          actions.style.flexWrap = "wrap";
+
+          const badge = document.createElement("span");
+          badge.className = `risk-badge risk-${level}`;
+          badge.textContent = `${item.risk_score}/100 ${localizedCat}`;
+
+          const openBtn = document.createElement("a");
+          openBtn.href = `/result?id=${encodeURIComponent(item.id)}`;
+          openBtn.className = "btn btn-primary btn-sm";
+          openBtn.textContent = t.history.viewResult;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-outline btn-sm";
+          delBtn.textContent = t.history.deleteBtn;
+          delBtn.addEventListener("click", async () => {
+            await core.deleteScanById(item.id);
+            cachedItems = await core.fetchHistory();
+            renderList();
+          });
+
+          actions.appendChild(badge);
+          actions.appendChild(openBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          listHost.appendChild(row);
+        });
+      }
+
+      function applyTexts() {
+        const t = core.getStrings();
+        document.title = `${t.nav.history} — ${t.brand}`;
+        document.getElementById("histTitle").textContent = t.history.title;
+        document.getElementById("histSubtitle").textContent = t.history.subtitle;
+        document.getElementById("linkNewScan").textContent = t.history.newScan;
+        document.getElementById("clearAllBtn").textContent = t.history.clearHistory;
+        document.getElementById("lblStatTotal").textContent = t.dashboard.statTotal;
+        document.getElementById("lblStatScams").textContent = t.dashboard.statHighRisk;
+        document.getElementById("lblStatSafe").textContent = t.dashboard.statSafe;
+        document.getElementById("fAll").textContent = t.history.filterAll;
+        document.getElementById("fSafe").textContent = t.history.filterSafe;
+        document.getElementById("fSuspicious").textContent = t.history.filterSuspicious;
+        document.getElementById("fScam").textContent = t.history.filterScam;
+        searchEl.placeholder = t.history.searchPh;
+        renderList();
+      }
+
+      applyTexts();
+      core.onLanguageChange(applyTexts);
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.getAttribute("data-filter");
+          document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderList();
+        });
+      });
+
+      searchEl.addEventListener("input", renderList);
+
+      document.getElementById("clearAllBtn").addEventListener("click", async () => {
+        await core.clearHistory();
+        cachedItems = [];
+        renderList();
+      });
+    })();
+  </script>
+</body>
+</html>

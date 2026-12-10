@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scanner — ScamShield AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-protected="true">
+  <div id="navbarHost"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <div>
+        <h1 id="scanTitle" class="page-title"></h1>
+        <p id="scanSubtitle" class="page-subtitle"></p>
+      </div>
+    </div>
+
+    <section class="card" style="max-width:780px;">
+      <div style="margin-bottom:14px;">
+        <label id="lblChannelSelect" for="scanChannelSelect" class="field-label"></label>
+        <select id="scanChannelSelect" class="select"></select>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label id="lblScanInput" for="scanInputBox" class="field-label"></label>
+        <div class="textarea-mic-wrap">
+          <textarea id="scanInputBox" class="textarea"></textarea>
+          <button type="button" id="scanInlineMicBtn" class="mic-inline-btn" aria-label="Speak">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="upload-zone" style="padding:14px;">
+        <label id="lblAttachBtn" for="scanFileInput" class="btn btn-outline btn-sm" style="cursor:pointer;"></label>
+        <input id="scanFileInput" type="file" hidden />
+        <p id="scanFileLabel"></p>
+      </div>
+
+      <div id="scanError" class="alert risk-scam" role="alert" hidden></div>
+      <div id="scanVoiceNote" class="alert risk-safe" hidden></div>
+
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="startScanBtn" class="btn btn-primary" style="flex:1;"></button>
+        <button type="button" id="scanMicBtn" class="btn btn-outline"></button>
+        <button type="button" id="scanClearBtn" class="btn btn-outline"></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="footerHost"></div>
+
+  <script src="i18n.js"></script>
+  <script src="channels.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (async () => {
+      const chData = window.ScamShieldChannels;
+      const core = window.ScamShieldCore;
+
+      const sessionData = await core.requireProtectedPage("scanner");
+      if (!sessionData) return;
+
+      const channelSelect = document.getElementById("scanChannelSelect");
+      const inputBox = document.getElementById("scanInputBox");
+      const fileInput = document.getElementById("scanFileInput");
+      const fileLabel = document.getElementById("scanFileLabel");
+      const scanError = document.getElementById("scanError");
+      const voiceNote = document.getElementById("scanVoiceNote");
+      const startBtn = document.getElementById("startScanBtn");
+
+      core.wireVoiceMic({
+        micBtn: document.getElementById("scanInlineMicBtn"),
+        extraBtn: document.getElementById("scanMicBtn"),
+        inputEl: inputBox,
+        statusEl: voiceNote,
+        errorEl: scanError,
+      });
+
+      let selectedChannelId = "message";
+      let attachedFile = null;
+      let isAnalyzing = false;
+
+      function renderChannelOptions() {
+        const t = core.getStrings();
+        channelSelect.innerHTML = "";
+        chData.CHANNELS.forEach((ch) => {
+          const opt = document.createElement("option");
+          opt.value = ch.id;
+          opt.textContent = (t.channels[ch.id] && t.channels[ch.id].label) || ch.label;
+          channelSelect.appendChild(opt);
+        });
+        channelSelect.value = selectedChannelId;
+      }
+
+      channelSelect.addEventListener("change", () => {
+        selectedChannelId = channelSelect.value;
+      });
+
+      function applyTexts() {
+        const t = core.getStrings();
+        document.title = `${t.nav.scanner} — ${t.brand}`;
+        document.getElementById("scanTitle").textContent = t.scanner.title;
+        document.getElementById("scanSubtitle").textContent = t.scanner.subtitle;
+        document.getElementById("lblChannelSelect").textContent = t.scanner.inputChannel;
+        document.getElementById("lblScanInput").textContent = t.scanner.suspiciousContent;
+        inputBox.placeholder = t.scanner.placeholder;
+        document.getElementById("lblAttachBtn").textContent = t.scanner.attachBtn;
+        fileLabel.textContent = attachedFile
+          ? `${t.scanner.attachedPrefix} ${attachedFile.name}`
+          : t.scanner.attachDefault;
+        startBtn.textContent = isAnalyzing ? t.scanner.analyzingBtn : t.scanner.analyzeBtn;
+        document.getElementById("scanMicBtn").textContent = t.scanner.speakBtn;
+        document.getElementById("scanClearBtn").textContent = t.scanner.clearBtn;
+        renderChannelOptions();
+      }
+
+      applyTexts();
+      core.onLanguageChange(() => {
+        scanError.hidden = true;
+        voiceNote.hidden = true;
+        applyTexts();
+      });
+
+      fileInput.addEventListener("change", () => {
+        attachedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+        const t = core.getStrings();
+        fileLabel.textContent = attachedFile
+          ? `${t.scanner.attachedPrefix} ${attachedFile.name}`
+          : t.scanner.attachDefault;
+        scanError.hidden = true;
+      });
+
+      document.getElementById("scanClearBtn").addEventListener("click", () => {
+        inputBox.value = "";
+        attachedFile = null;
+        fileInput.value = "";
+        fileLabel.textContent = core.getStrings().scanner.attachDefault;
+        scanError.hidden = true;
+        voiceNote.hidden = true;
+      });
+
+      startBtn.addEventListener("click", async () => {
+        const t = core.getStrings();
+        const val = inputBox.value.trim();
+        if (!val && !attachedFile) {
+          scanError.hidden = false;
+          scanError.textContent = t.errors.emptyScanner;
+          return;
+        }
+        scanError.hidden = true;
+        isAnalyzing = true;
+        startBtn.disabled = true;
+        startBtn.textContent = t.scanner.analyzingBtn;
+
+        const chObj = chData.CHANNELS.find((c) => c.id === selectedChannelId) || chData.CHANNELS[2];
+        try {
+          const result = await chData.analyzeWithGemini(
+            chObj.label,
+            val,
+            attachedFile,
+            core.getLanguage()
+          );
+          window.location.href = `/result?id=${encodeURIComponent(result.id)}`;
+        } catch (err) {
+          isAnalyzing = false;
+          scanError.hidden = false;
+          scanError.textContent = (err && err.message) || t.errors.onlineRequired;
+          startBtn.disabled = false;
+          startBtn.textContent = core.getStrings().scanner.analyzeBtn;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
